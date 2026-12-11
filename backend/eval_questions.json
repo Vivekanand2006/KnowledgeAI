@@ -1,0 +1,177 @@
+[
+  {
+    "type": "exact",
+    "q": "What is the position and grade for which the candidate has been selected?",
+    "answer": [
+      "Systems Engineer"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What will be the gross salary including all benefits per annum?",
+    "answer": [
+      "9,09,360/-"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What is the basic salary per month?",
+    "answer": [
+      "INR 15,000/-"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What will be the monthly House Rent Allowance (HRA)?",
+    "answer": [
+      "INR 7,500/-"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What is the monthly performance pay?",
+    "answer": [
+      "5,700/-"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What is the performance bonus per month?",
+    "answer": [
+      "4,000/-"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How many days of notice must the employee give to terminate the contract?",
+    "answer": [
+      "90 days notice"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "Within how many days should the offer be accepted?",
+    "answer": [
+      "7 days"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How often can an employee rearrange the components of the Bouquet of Benefits?",
+    "answer": [
+      "twice"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "What must an employee do to claim the tax benefit on Leave Travel Allowance?",
+    "answer": [
+      "three days of leave"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "Where can the employee use the Food Card?",
+    "answer": [
+      "TCS cafeterias"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "What medical expenses are included in the basic health insurance cover?",
+    "answer": [
+      "domiciliary expenses"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How much additional hospitalization protection is provided under the family-floater scheme?",
+    "answer": [
+      "family floater coverage"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "What minimum academic result must the candidate have to remain eligible for appointment?",
+    "answer": [
+      "60% or above"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How long does the initial training period normally cover?",
+    "answer": [
+      "twelve months"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "What can happen if a trainee stays absent without authorization for ten days in a row?",
+    "answer": [
+      "10 days"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "Can an employee take up another job or run a business while employed by TCS?",
+    "answer": [
+      "prior written permission"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "Provident Fund contribution",
+    "answer": [
+      "12%"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "Gratuity eligibility",
+    "answer": [
+      "TCSL Gratuity Scheme"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "City Allowance amount and tax treatment",
+    "answer": [
+      "INR 400/-"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "Retirement age",
+    "answer": [
+      "60 years of age"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "Background check pending period",
+    "answer": [
+      "120 calendar days"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "PAN card requirement for salary processing",
+    "answer": [
+      "PAN number"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "Confidential information covered by the agreement",
+    "answer": [
+      "trade secrets"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "Ownership of intellectual property created during employment",
+    "answer": [
+      "vest in"
+    ]
+  }
+]

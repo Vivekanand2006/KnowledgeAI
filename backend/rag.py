@@ -186,7 +186,7 @@ def _ensure_embedding_backend(records: dict) -> None:
 
     if stored_backend != EMBEDDING_BACKEND:
         metadata["embedding_backend"] = EMBEDDING_BACKEND
-        metadata.setdefault("hnsw:space", "l2")
+        metadata.pop("hnsw:space", None)
         collection.modify(metadata=metadata)
         if ids:
             print("[Startup] Existing embeddings updated.")
@@ -340,6 +340,16 @@ def _generate_summary(text: str) -> str:
 
 
 # ── Shared retrieval ──────────────────────────────────────────────────────────
+def _rrf(ranked_lists, k=60):
+    scores, store = {}, {}
+    for ranked_list in ranked_lists:
+        for rank, hit in enumerate(ranked_list):
+            key = (hit["doc_name"], hit["page"], hit["text"])
+            scores[key] = scores.get(key, 0) + 1.0 / (k + rank + 1)
+            store[key] = hit
+    return [store[key] for key in sorted(scores, key=scores.get, reverse=True)]
+
+
 def _retrieve(question: str, q_vec: np.ndarray):
     n          = min(10, len(all_chunks))
     chroma_res = collection.query(
@@ -354,29 +364,23 @@ def _retrieve(question: str, q_vec: np.ndarray):
         for i in range(len(chroma_res["documents"][0]))
     ]
 
-    bm25_hits, seen_bm25 = [], set()
+    bm25_lists = []
     if bm25_index:
         for q in _expand_query(question):
-            scores   = bm25_index.get_scores(q.split())
-            top_idxs = np.argsort(scores)[::-1][:8]
-            for i in top_idxs:
-                if scores[i] > 0:
-                    key = f"{all_chunks[i]['doc_name']}_{all_chunks[i]['page']}_{all_chunks[i]['text'][:30]}"
-                    if key not in seen_bm25:
-                        seen_bm25.add(key)
-                        bm25_hits.append({
-                            "text":     all_chunks[i]["text"],
-                            "doc_name": all_chunks[i]["doc_name"],
-                            "page":     all_chunks[i]["page"],
-                            "distance": 1.0,
-                        })
+            scores = bm25_index.get_scores(q.split())
+            indexes = np.argsort(scores)[::-1][:8]
+            bm25_lists.append([
+                {
+                    "text": all_chunks[index]["text"],
+                    "doc_name": all_chunks[index]["doc_name"],
+                    "page": all_chunks[index]["page"],
+                    "distance": 1.0,
+                }
+                for index in indexes
+                if scores[index] > 0
+            ])
 
-    seen, candidates = set(), []
-    for hit in semantic_hits + bm25_hits:
-        key = f"{hit['doc_name']}_{hit['page']}_{hit['text'][:40]}"
-        if key not in seen:
-            seen.add(key); candidates.append(hit)
-
+    candidates = _rrf([semantic_hits] + bm25_lists)
     top_hits   = candidates[:3]
     best_dist  = semantic_hits[0]["distance"] if semantic_hits else 2.0
     # Square-root scaling: gives more realistic confidence values
