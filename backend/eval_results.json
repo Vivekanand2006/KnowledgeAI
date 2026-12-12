@@ -1,506 +1,115 @@
 {
-  "generated_at": "2026-12-11T16:54:52.192622+00:00",
-  "document": "Offer Letter.pdf",
-  "chunks": 38,
-  "question_count": 25,
-  "multiquery_enabled": true,
+  "generated_at": "2026-12-12T12:35:29.806665+00:00",
+  "question_count": 100,
+  "multiquery_enabled": false,
   "metrics": {
     "semantic_only": {
-      "questions": 25,
-      "hit_at_3": 0.96,
-      "mrr_at_10": 0.848
+      "questions": 100,
+      "hit_at_3": 0.72,
+      "mrr_at_10": 0.6616825396825396
     },
     "bm25_only": {
-      "questions": 25,
-      "hit_at_3": 0.8,
-      "mrr_at_10": 0.732
+      "questions": 100,
+      "hit_at_3": 0.63,
+      "mrr_at_10": 0.5562539682539682
     },
     "hybrid_current": {
-      "questions": 25,
-      "hit_at_3": 0.96,
-      "mrr_at_10": 0.848
+      "questions": 100,
+      "hit_at_3": 0.83,
+      "mrr_at_10": 0.7177619047619048
     },
     "hybrid_rrf": {
-      "questions": 25,
-      "hit_at_3": 1.0,
-      "mrr_at_10": 0.8266666666666667
+      "questions": 100,
+      "hit_at_3": 0.78,
+      "mrr_at_10": 0.6781666666666666
     },
     "hybrid_rrf_multiquery": {
-      "questions": 25,
-      "hit_at_3": 1.0,
-      "mrr_at_10": 0.8266666666666667
+      "questions": 100,
+      "hit_at_3": 0.78,
+      "mrr_at_10": 0.6781666666666666
     }
   },
   "metrics_by_type": {
     "exact": {
       "semantic_only": {
-        "questions": 8,
-        "hit_at_3": 0.875,
-        "mrr_at_10": 0.7333333333333333
+        "questions": 34,
+        "hit_at_3": 0.7647058823529411,
+        "mrr_at_10": 0.6862745098039216
       },
       "bm25_only": {
-        "questions": 8,
-        "hit_at_3": 0.875,
-        "mrr_at_10": 0.6708333333333333
+        "questions": 34,
+        "hit_at_3": 0.5294117647058824,
+        "mrr_at_10": 0.423155929038282
       },
       "hybrid_current": {
-        "questions": 8,
-        "hit_at_3": 0.875,
-        "mrr_at_10": 0.7333333333333333
+        "questions": 34,
+        "hit_at_3": 0.9117647058823529,
+        "mrr_at_10": 0.7431372549019608
       },
       "hybrid_rrf": {
-        "questions": 8,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.7916666666666666
+        "questions": 34,
+        "hit_at_3": 0.7058823529411765,
+        "mrr_at_10": 0.5852941176470587
       },
       "hybrid_rrf_multiquery": {
-        "questions": 8,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.7916666666666666
+        "questions": 34,
+        "hit_at_3": 0.7058823529411765,
+        "mrr_at_10": 0.5852941176470587
       }
     },
     "keyword": {
       "semantic_only": {
-        "questions": 8,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.9166666666666666
+        "questions": 33,
+        "hit_at_3": 0.6363636363636364,
+        "mrr_at_10": 0.6206830206830206
       },
       "bm25_only": {
-        "questions": 8,
-        "hit_at_3": 0.75,
-        "mrr_at_10": 0.8
+        "questions": 33,
+        "hit_at_3": 0.6363636363636364,
+        "mrr_at_10": 0.5746993746993747
       },
       "hybrid_current": {
-        "questions": 8,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.9166666666666666
+        "questions": 33,
+        "hit_at_3": 0.7575757575757576,
+        "mrr_at_10": 0.6828282828282829
       },
       "hybrid_rrf": {
-        "questions": 8,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.875
+        "questions": 33,
+        "hit_at_3": 0.7575757575757576,
+        "mrr_at_10": 0.6656565656565656
       },
       "hybrid_rrf_multiquery": {
-        "questions": 8,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.875
+        "questions": 33,
+        "hit_at_3": 0.7575757575757576,
+        "mrr_at_10": 0.6656565656565656
       }
     },
     "paraphrase": {
       "semantic_only": {
-        "questions": 9,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.8888888888888888
+        "questions": 33,
+        "hit_at_3": 0.7575757575757576,
+        "mrr_at_10": 0.6773448773448774
       },
       "bm25_only": {
-        "questions": 9,
-        "hit_at_3": 0.7777777777777778,
-        "mrr_at_10": 0.7259259259259259
+        "questions": 33,
+        "hit_at_3": 0.7272727272727273,
+        "mrr_at_10": 0.674939874939875
       },
       "hybrid_current": {
-        "questions": 9,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.8888888888888888
+        "questions": 33,
+        "hit_at_3": 0.8181818181818182,
+        "mrr_at_10": 0.7265512265512265
       },
       "hybrid_rrf": {
-        "questions": 9,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.8148148148148148
+        "questions": 33,
+        "hit_at_3": 0.8787878787878788,
+        "mrr_at_10": 0.7863636363636364
       },
       "hybrid_rrf_multiquery": {
-        "questions": 9,
-        "hit_at_3": 1.0,
-        "mrr_at_10": 0.8148148148148148
+        "questions": 33,
+        "hit_at_3": 0.8787878787878788,
+        "mrr_at_10": 0.7863636363636364
       }
     }
-  },
-  "disagreements": [
-    {
-      "question": "What is the position and grade for which the candidate has been selected?",
-      "type": "exact",
-      "ranks": {
-        "semantic_only": 5,
-        "bm25_only": 2,
-        "hybrid_current": 5,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "What will be the gross salary including all benefits per annum?",
-      "type": "exact",
-      "ranks": {
-        "semantic_only": 3,
-        "bm25_only": 1,
-        "hybrid_current": 3,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "What is the basic salary per month?",
-      "type": "exact",
-      "ranks": {
-        "semantic_only": 1,
-        "bm25_only": 3,
-        "hybrid_current": 1,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "Within how many days should the offer be accepted?",
-      "type": "exact",
-      "ranks": {
-        "semantic_only": 1,
-        "bm25_only": 5,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "How much additional hospitalization protection is provided under the family-floater scheme?",
-      "type": "paraphrase",
-      "ranks": {
-        "semantic_only": 2,
-        "bm25_only": 5,
-        "hybrid_current": 2,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "What minimum academic result must the candidate have to remain eligible for appointment?",
-      "type": "paraphrase",
-      "ranks": {
-        "semantic_only": 1,
-        "bm25_only": null,
-        "hybrid_current": 1,
-        "hybrid_rrf": 3,
-        "hybrid_rrf_multiquery": 3
-      }
-    },
-    {
-      "question": "How long does the initial training period normally cover?",
-      "type": "paraphrase",
-      "ranks": {
-        "semantic_only": 2,
-        "bm25_only": 1,
-        "hybrid_current": 2,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "Can an employee take up another job or run a business while employed by TCS?",
-      "type": "paraphrase",
-      "ranks": {
-        "semantic_only": 1,
-        "bm25_only": 3,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "City Allowance amount and tax treatment",
-      "type": "keyword",
-      "ranks": {
-        "semantic_only": 1,
-        "bm25_only": 5,
-        "hybrid_current": 1,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "Confidential information covered by the agreement",
-      "type": "keyword",
-      "ranks": {
-        "semantic_only": 3,
-        "bm25_only": 5,
-        "hybrid_current": 3,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    }
-  ],
-  "question_details": [
-    {
-      "question": "What is the position and grade for which the candidate has been selected?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 5,
-        "bm25_only": 2,
-        "hybrid_current": 5,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "What will be the gross salary including all benefits per annum?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 3,
-        "bm25_only": 1,
-        "hybrid_current": 3,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "What is the basic salary per month?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 3,
-        "hybrid_current": 1,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "What will be the monthly House Rent Allowance (HRA)?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "What is the monthly performance pay?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "What is the performance bonus per month?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "How many days of notice must the employee give to terminate the contract?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 3,
-        "bm25_only": 3,
-        "hybrid_current": 3,
-        "hybrid_rrf": 3,
-        "hybrid_rrf_multiquery": 3
-      }
-    },
-    {
-      "question": "Within how many days should the offer be accepted?",
-      "type": "exact",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 5,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "How often can an employee rearrange the components of the Bouquet of Benefits?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "What must an employee do to claim the tax benefit on Leave Travel Allowance?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "Where can the employee use the Food Card?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "What medical expenses are included in the basic health insurance cover?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "How much additional hospitalization protection is provided under the family-floater scheme?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 2,
-        "bm25_only": 5,
-        "hybrid_current": 2,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "What minimum academic result must the candidate have to remain eligible for appointment?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": null,
-        "hybrid_current": 1,
-        "hybrid_rrf": 3,
-        "hybrid_rrf_multiquery": 3
-      }
-    },
-    {
-      "question": "How long does the initial training period normally cover?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 2,
-        "bm25_only": 1,
-        "hybrid_current": 2,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "What can happen if a trainee stays absent without authorization for ten days in a row?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "Can an employee take up another job or run a business while employed by TCS?",
-      "type": "paraphrase",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 3,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "Provident Fund contribution",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "Gratuity eligibility",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "City Allowance amount and tax treatment",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 5,
-        "hybrid_current": 1,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "Retirement age",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "Background check pending period",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "PAN card requirement for salary processing",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    },
-    {
-      "question": "Confidential information covered by the agreement",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 3,
-        "bm25_only": 5,
-        "hybrid_current": 3,
-        "hybrid_rrf": 2,
-        "hybrid_rrf_multiquery": 2
-      }
-    },
-    {
-      "question": "Ownership of intellectual property created during employment",
-      "type": "keyword",
-      "first_relevant_rank": {
-        "semantic_only": 1,
-        "bm25_only": 1,
-        "hybrid_current": 1,
-        "hybrid_rrf": 1,
-        "hybrid_rrf_multiquery": 1
-      }
-    }
-  ]
+  }
 }
