@@ -1,0 +1,35 @@
+# Render deployment with a PERSISTENT DISK (requires a paid instance type).
+# Use this instead of render.yaml when you want uploads, accounts and reports to survive restarts.
+# Rename it to render.yaml (or point Render at this file) before deploying.
+services:
+  - type: web
+    name: knowledgeai-backend
+    runtime: docker                    # Docker so that Tesseract (OCR) can be installed
+    plan: starter
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    disk:
+      name: knowledgeai-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: CHROMA_PATH               # vectors, document list, accounts: everything that must survive
+        value: /var/data/chroma_db
+      - key: REPORTS_DIR
+        value: /var/data/reports
+      - key: FORWARDED_ALLOW_IPS       # Render's proxy sets X-Forwarded-For; trust it so rate limits see real IPs
+        value: "*"
+      - key: INSTALL_OCR               # Render passes env vars to the Docker build; this installs Tesseract
+        value: "true"
+      - key: OCR_ENABLED
+        value: "true"
+      - key: ENABLE_ACCOUNTS
+        value: "true"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS           # your Vercel URL, e.g. https://knowledgeai.vercel.app
+        sync: false

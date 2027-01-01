@@ -6,7 +6,18 @@ services:
     region: singapore
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: FORWARDED_ALLOW_IPS    # Render's proxy sets X-Forwarded-For; trust it so rate limits see real IPs
+        value: "*"
       - key: GROQ_API_KEY
         sync: false
+      - key: ALLOWED_ORIGINS        # your Vercel URL, e.g. https://knowledgeai.vercel.app
+        sync: false
+      - key: APP_ACCESS_KEY         # optional shared passphrase that protects your Groq quota
+        sync: false
+    # NOTE: the free plan has no persistent disk, so uploads are lost when the service restarts.
+    # For durable storage use a paid plan with a disk mounted at /opt/render/project/src/backend/chroma_db.

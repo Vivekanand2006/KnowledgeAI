@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+httpx>=0.27
+Pillow>=10          # used by tests to draw a scanned PDF for the OCR test
