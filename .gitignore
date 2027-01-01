@@ -1,13 +1,16 @@
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 backend.venv/
 *.egg-info/
 
-# ChromaDB & reports (local data)
+# Local data (never commit these)
 backend/chroma_db/
 backend/reports/
+backend/eval/private/
+backend/eval/results.json
 
 # Environment
 .env
@@ -17,9 +20,24 @@ node_modules/
 dist/
 .vite/
 
-# VS Code
+# Editors / OS
 .vscode/
-
-# OS
 .DS_Store
 Thumbs.db
+
+# Runtime databases, private data and generated reports
+backend/manual_security_test_data/
+backend/manual_security_test_reports/
+backend/chroma_db/
+backend/texts/
+backend/reports/
+backend/users.db
+backend/registry.json
+backend/auth_secret
+*.sqlite
+*.sqlite3
+*.db
+
+# Environment secrets
+.env.*
+!.env.example

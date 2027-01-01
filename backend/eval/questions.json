@@ -1,0 +1,287 @@
+[
+  {
+    "type": "exact",
+    "q": "What are the core working hours?",
+    "answer": [
+      "10:00 to 16:00"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How many days of paid annual leave do full-time employees get?",
+    "answer": [
+      "24 days of paid annual leave"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How many days of paid sick leave are given per year?",
+    "answer": [
+      "10 days of paid sick leave"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How many weeks of paid parental leave do primary caregivers receive?",
+    "answer": [
+      "18 weeks"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How long is the probation period before remote work is allowed?",
+    "answer": [
+      "90-day probation"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What is the one-time home-office stipend?",
+    "answer": [
+      "400 euros"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "Within how many days must travel expenses be submitted?",
+    "answer": [
+      "within 30 days"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What is the annual learning budget per employee?",
+    "answer": [
+      "1,200 euros"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What is the minimum password length?",
+    "answer": [
+      "at least 14 characters"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How much notice must a team lead give when leaving after probation?",
+    "answer": [
+      "3 months for team leads"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "When do pay changes come into force?",
+    "answer": [
+      "1 January"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How often do staff get a new laptop?",
+    "answer": [
+      "every 3 years"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "Who is given a company mobile phone?",
+    "answer": [
+      "on-call engineering staff"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "Until when can I use vacation days left over from last year?",
+    "answer": [
+      "31 March"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How fast must I tell the company if my laptop is stolen?",
+    "answer": [
+      "within 2 hours"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How much can I spend on food per day while travelling for work?",
+    "answer": [
+      "55 euros per day"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "What paperwork do I need if I am ill for more than three days?",
+    "answer": [
+      "medical certificate"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "Is the office open over the Christmas period?",
+    "answer": [
+      "24 December and 1 January"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "Expensio",
+    "answer": [
+      "Expensio portal"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "overtime 1.5",
+    "answer": [
+      "1.5 times"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "premium economy",
+    "answer": [
+      "premium economy"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "multi-factor authentication",
+    "answer": [
+      "Multi-factor authentication is mandatory"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "security@northwind.example",
+    "answer": [
+      "security@northwind.example"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "director approval",
+    "answer": [
+      "director approval"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "reviews June December",
+    "answer": [
+      "June and December"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How many hours are in the standard working week?",
+    "answer": [
+      "standard working week is 40 hours"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How many weeks of parental leave do secondary caregivers get?",
+    "answer": [
+      "6 weeks"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "How many remote working days per week are allowed after probation?",
+    "answer": [
+      "up to 3 days per week"
+    ]
+  },
+  {
+    "type": "exact",
+    "q": "What notice applies during probation?",
+    "answer": [
+      "1 week of notice"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How long after a baby is born can parental leave begin?",
+    "answer": [
+      "within 12 months"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "Flights longer than how many hours may be booked in premium economy?",
+    "answer": [
+      "longer than 6 hours"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How many leftover vacation days can roll over to next year?",
+    "answer": [
+      "Up to 5 unused days"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "How frequently are staff performance reviews held?",
+    "answer": [
+      "twice a year"
+    ]
+  },
+  {
+    "type": "paraphrase",
+    "q": "What is the notice period for ordinary employees after probation?",
+    "answer": [
+      "2 months for employees"
+    ]
+  },
+  {
+    "type": "keyword",
+    "q": "stipend desk chair monitor",
+    "answer": [
+      "desk, a chair or a monitor"
+    ]
+  },
+  {
+    "type": "unanswerable",
+    "q": "Does the company offer stock options?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "Who is the CEO of Northwind Labs?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "What was the company's revenue last year?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "How many people work at Northwind Labs?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "What does the dental insurance cover?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "In which city is the head office located?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "What is on the cafeteria menu today?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "What is the salary of a senior engineer?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "How do I reset my email password?"
+  },
+  {
+    "type": "unanswerable",
+    "q": "How many holiday days do external contractors receive?"
+  }
+]

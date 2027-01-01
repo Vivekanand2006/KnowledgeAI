@@ -1,14 +1,25 @@
-version: "3.9"
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        INSTALL_OCR: ${INSTALL_OCR:-false}              # true = install Tesseract so scanned PDFs can be read
+        PRELOAD_RERANKER: ${PRELOAD_RERANKER:-false}    # true = bake the reranker model into the image
     ports:
       - "8000:8000"
     environment:
-      - GROQ_API_KEY=${GROQ_API_KEY}
+      GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY in a .env file next to this file}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+      APP_ACCESS_KEY: ${APP_ACCESS_KEY:-}
+      ENABLE_ACCOUNTS: ${ENABLE_ACCOUNTS:-false}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      OCR_ENABLED: ${OCR_ENABLED:-false}
+      RERANKER_ENABLED: ${RERANKER_ENABLED:-false}
     volumes:
       - chroma_data:/app/chroma_db
       - reports_data:/app/reports
+    restart: unless-stopped
 
   frontend:
     image: node:20-alpine
@@ -18,8 +29,10 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_URL=http://localhost:8000
+      VITE_API_URL: http://localhost:8000
     command: sh -c "npm install && npm run dev -- --host"
+    depends_on:
+      - backend
 
 volumes:
   chroma_data:

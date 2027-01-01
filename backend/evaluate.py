@@ -1,265 +1,261 @@
-"""Evaluate semantic, BM25, current hybrid, and RRF retrieval rankings."""
+"""
+evaluate.py — measure retrieval (and optionally answer) quality with the SAME code the app uses.
+
+  python evaluate.py                    index eval/sample_handbook.txt in a temporary store and evaluate it
+  python evaluate.py --live             evaluate the documents currently indexed by the app (public owner)
+  python evaluate.py --rerank           also test the cross-encoder reranker (downloads a model once)
+  python evaluate.py --answers          also generate real answers with Groq and check them (uses API quota)
+  python evaluate.py --no-expansion     skip the LLM query-expansion variant (no Groq key needed)
+  python evaluate.py --document-file my.pdf --questions eval/private/my_questions.json
+
+Question types: exact, paraphrase, keyword (each has an "answer" string or list) and unanswerable (no answer exists).
+Retrieval: a chunk is relevant if it contains an answer string (case- and whitespace-insensitive);
+           metrics are Hit@3 and MRR@10, overall and by question type.
+Refusals:  for unanswerable questions, how often the retrieval gate declines, and (with --answers)
+           how often the model itself says it cannot find the answer.
+Answers:   (--answers) the generated answer contains an expected string, and a cited source contains it too.
+
+Keep questions about private documents in eval/private/ (git-ignored), never in the repo.
+With a small question set, a difference of one question is noise.
+"""
 
 import argparse
 import json
+import tempfile
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-import numpy as np
-
+import llm
 import rag
-
+from rag import ALT_WEIGHT, NOT_FOUND_TEXT, RERANK_CANDIDATES, TOP_K, reciprocal_rank_fusion
 
 ROOT = Path(__file__).resolve().parent
-QUESTIONS_PATH = ROOT / "eval_questions.json"
-RESULTS_PATH = ROOT / "eval_results.json"
-QUESTION_TYPES = {"exact", "paraphrase", "keyword"}
+DEFAULT_QUESTIONS = ROOT / "eval" / "questions.json"
+DEFAULT_DOCUMENT = ROOT / "eval" / "sample_handbook.txt"
+DEFAULT_RESULTS = ROOT / "eval" / "results.json"
+ANSWERABLE_TYPES = {"exact", "paraphrase", "keyword"}
+QUESTION_TYPES = ANSWERABLE_TYPES | {"unanswerable"}
 RANK_CUTOFF = 10
-BM25_CUTOFF = 8
-RRF_K = 60
 
 
-def _normalize(text):
+def _normalize(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
-def _chunk_key(hit):
-    return hit["doc_name"], hit["page"], hit["text"]
-
-
-def _load_questions():
-    with QUESTIONS_PATH.open(encoding="utf-8") as questions_file:
-        questions = json.load(questions_file)
-
-    if not isinstance(questions, list) or len(questions) != 25:
-        raise ValueError("eval_questions.json must contain exactly 25 questions.")
-
+def load_questions(path) -> list:
+    with Path(path).open(encoding="utf-8") as handle:
+        questions = json.load(handle)
+    if not isinstance(questions, list) or not questions:
+        raise ValueError("The questions file must contain a non-empty JSON list.")
     for number, item in enumerate(questions, 1):
-        if not isinstance(item, dict):
-            raise ValueError(f"Question {number} must be a JSON object.")
         if item.get("type") not in QUESTION_TYPES:
-            raise ValueError(
-                f"Question {number} type must be exact, paraphrase, or keyword."
-            )
+            raise ValueError(f"Question {number}: type must be one of {sorted(QUESTION_TYPES)}.")
         if not isinstance(item.get("q"), str) or not item["q"].strip():
-            raise ValueError(f"Question {number} needs a non-empty q.")
+            raise ValueError(f"Question {number}: needs a non-empty 'q'.")
+        if item["type"] == "unanswerable":
+            item["answer"] = []
+            continue
         answers = item.get("answer")
-        if isinstance(answers, str):
-            answers = [answers]
-        if (
-            not isinstance(answers, list)
-            or not answers
-            or any(not isinstance(answer, str) or not answer.strip() for answer in answers)
-        ):
-            raise ValueError(
-                f"Question {number} answer must be a non-empty string or list of strings."
-            )
-        item["answer"] = [_normalize(answer) for answer in answers]
-
+        answers = [answers] if isinstance(answers, str) else answers
+        if not answers or any(not isinstance(a, str) or not a.strip() for a in answers):
+            raise ValueError(f"Question {number}: 'answer' must be a string or a list of strings.")
+        item["answer"] = [_normalize(a) for a in answers]
     return questions
 
 
-def _hit(text, answers):
-    normalized_text = _normalize(text)
-    return any(answer in normalized_text for answer in answers)
+def _is_hit(hit: dict, answers: list) -> bool:
+    text = _normalize(hit["text"])
+    return any(answer in text for answer in answers)
 
 
-def _semantic_hits(query_vector):
-    count = min(RANK_CUTOFF, len(rag.all_chunks))
-    result = rag.collection.query(
-        query_embeddings=[query_vector.tolist()],
-        n_results=count,
-        include=["documents", "metadatas", "distances"],
-    )
-    return [
-        {
-            "text": result["documents"][0][index],
-            "doc_name": result["metadatas"][0][index]["doc_name"],
-            "page": result["metadatas"][0][index]["page"],
-            "distance": result["distances"][0][index],
-        }
-        for index in range(len(result["documents"][0]))
-    ]
+def _score(ranking: list, answers: list) -> dict:
+    first = next((rank for rank, hit in enumerate(ranking[:RANK_CUTOFF], 1) if _is_hit(hit, answers)), None)
+    return {
+        "hit_at_3": any(_is_hit(hit, answers) for hit in ranking[:3]),
+        "reciprocal_rank": 1.0 / first if first else 0.0,
+        "first_relevant_rank": first,
+    }
 
 
-def _bm25_hits(query, limit=RANK_CUTOFF):
-    if rag.bm25_index is None:
-        return []
-    scores = rag.bm25_index.get_scores(query.split())
-    indexes = np.argsort(scores)[::-1][:limit]
-    return [
-        {
-            "text": rag.all_chunks[index]["text"],
-            "doc_name": rag.all_chunks[index]["doc_name"],
-            "page": rag.all_chunks[index]["page"],
-            "distance": 1.0,
-        }
-        for index in indexes
-        if scores[index] > 0
-    ]
+def _summarize(scores: list) -> dict:
+    n = len(scores)
+    return {"questions": n,
+            "hit_at_3": sum(s["hit_at_3"] for s in scores) / n,
+            "mrr_at_10": sum(s["reciprocal_rank"] for s in scores) / n}
 
 
-def _dedupe(hits):
-    result = []
-    seen = set()
-    for hit in hits:
-        key = _chunk_key(hit)
-        if key not in seen:
-            seen.add(key)
-            result.append(hit)
+def rankings_for(kb, question: str, doc_name=None, expansion=True, rerank=False) -> dict:
+    """The rankings each retrieval strategy produces for one question."""
+    lists = kb.candidate_lists([question], doc_name)
+    semantic = next(h for kind, _, h in lists if kind == "semantic")
+    keyword = next(h for kind, _, h in lists if kind == "bm25")
+    fused = reciprocal_rank_fusion([(1.0, semantic), (1.0, keyword)])
+    result = {"semantic_only": semantic, "bm25_only": keyword, "hybrid_rrf": fused}
+    if expansion:
+        _, alternatives = kb._plan_queries(question, [])
+        all_lists = kb.candidate_lists([question] + alternatives, doc_name)
+        result["hybrid_rrf_expanded"] = reciprocal_rank_fusion(
+            [(1.0 if idx == 0 else ALT_WEIGHT, hits) for _, idx, hits in all_lists]
+        )
+        result["_alternatives"] = alternatives
+    if rerank and kb.reranker:
+        head = fused[:max(RERANK_CANDIDATES, TOP_K)]
+        result["hybrid_rrf_reranked"] = kb.rerank(question, head) + fused[len(head):]
     return result
 
 
-def _rrf(ranked_lists):
-    scores = defaultdict(float)
-    hits_by_key = {}
-    for ranked_list in ranked_lists:
-        for rank, hit in enumerate(ranked_list):
-            key = _chunk_key(hit)
-            scores[key] += 1.0 / (RRF_K + rank + 1)
-            hits_by_key[key] = hit
-    ordered_keys = sorted(scores, key=scores.get, reverse=True)
-    return [hits_by_key[key] for key in ordered_keys]
-
-
-def _rankings(question, query_vector, use_multiquery):
-    semantic = _semantic_hits(query_vector)
-    queries = rag._expand_query(question) if use_multiquery else [question]
-    bm25_lists = [_bm25_hits(query, BM25_CUTOFF) for query in queries]
-    bm25_combined = _dedupe(hit for ranked_list in bm25_lists for hit in ranked_list)
-
-    return {
-        "semantic_only": semantic,
-        "bm25_only": _bm25_hits(question),
-        "hybrid_current": _dedupe(semantic + bm25_combined),
-        "hybrid_rrf": _rrf([semantic, _bm25_hits(question, BM25_CUTOFF)]),
-        "hybrid_rrf_multiquery": _rrf([semantic] + bm25_lists),
-    }
-
-
-def _score(ranking, answers):
-    first_rank = next(
-        (rank for rank, hit in enumerate(ranking[:RANK_CUTOFF], 1)
-         if _hit(hit["text"], answers)),
-        None,
-    )
-    return {
-        "hit_at_3": any(_hit(hit["text"], answers) for hit in ranking[:3]),
-        "reciprocal_rank_at_10": 1.0 / first_rank if first_rank else 0.0,
-        "first_relevant_rank": first_rank,
-    }
-
-
-def _summarize(scores):
-    count = len(scores)
-    return {
-        "questions": count,
-        "hit_at_3": sum(score["hit_at_3"] for score in scores) / count,
-        "mrr_at_10": sum(score["reciprocal_rank_at_10"] for score in scores) / count,
-    }
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--no-mq",
-        action="store_true",
-        help="Skip Groq multi-query expansion; RRF multiquery then equals single-query RRF.",
-    )
-    args = parser.parse_args()
-
-    questions = _load_questions()
-    document_names = sorted(rag.doc_texts)
-    if not rag.all_chunks:
-        raise RuntimeError(
-            "No indexed chunks found. Upload the test PDF in the app, then stop the backend."
-        )
-    if len(document_names) != 1:
-        raise RuntimeError(
-            f"Expected exactly one indexed document, found {len(document_names)}: "
-            f"{document_names}"
-        )
-
-    print(f"Evaluating {len(questions)} questions against {document_names[0]}...")
-    all_scores = defaultdict(list)
-    by_type = defaultdict(lambda: defaultdict(list))
-    disagreements = []
-    details = []
-
-    for number, item in enumerate(questions, 1):
-        vector = rag.embedder.encode([item["q"]], convert_to_numpy=True)[0]
-        rankings = _rankings(item["q"], vector, not args.no_mq)
-        question_scores = {}
+def run_evaluation(kb, questions: list, doc_name=None, expansion=True, rerank=False) -> dict:
+    answerable = [q for q in questions if q["type"] in ANSWERABLE_TYPES]
+    by_mode, by_type, details = defaultdict(list), defaultdict(lambda: defaultdict(list)), []
+    for item in answerable:
+        rankings = rankings_for(kb, item["q"], doc_name, expansion, rerank)
+        alternatives = rankings.pop("_alternatives", [])
+        row = {"question": item["q"], "type": item["type"], "first_relevant_rank": {}, "alternatives": alternatives}
         for mode, ranking in rankings.items():
             score = _score(ranking, item["answer"])
-            all_scores[mode].append(score)
+            by_mode[mode].append(score)
             by_type[item["type"]][mode].append(score)
-            question_scores[mode] = score
+            row["first_relevant_rank"][mode] = score["first_relevant_rank"]
+        details.append(row)
 
-        relevant_ranks = {
-            mode: score["first_relevant_rank"]
-            for mode, score in question_scores.items()
-        }
-        if len(set(relevant_ranks.values())) > 1:
-            disagreements.append(
-                {"question": item["q"], "type": item["type"], "ranks": relevant_ranks}
-            )
-
-        details.append(
-            {
-                "question": item["q"],
-                "type": item["type"],
-                "first_relevant_rank": relevant_ranks,
-            }
-        )
-        print(f"[{number:02d}/{len(questions)}] {item['q']}")
-
-    modes = list(all_scores)
-    summary = {mode: _summarize(all_scores[mode]) for mode in modes}
-    type_summary = {
-        question_type: {
-            mode: _summarize(by_type[question_type][mode])
-            for mode in modes
-        }
-        for question_type in sorted(by_type)
-    }
-
-    results = {
+    modes = list(by_mode)
+    return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "document": document_names[0],
-        "chunks": len(rag.all_chunks),
+        "chunks": kb.chunk_count,
+        "documents": kb.list_doc_names(),
         "question_count": len(questions),
-        "multiquery_enabled": not args.no_mq,
-        "metrics": summary,
-        "metrics_by_type": type_summary,
-        "disagreements": disagreements,
+        "answerable_count": len(answerable),
+        "expansion_enabled": expansion,
+        "reranker_active": bool(rerank and kb.reranker),
+        "metrics": {m: _summarize(by_mode[m]) for m in modes},
+        "metrics_by_type": {t: {m: _summarize(by_type[t][m]) for m in modes} for t in sorted(by_type)},
+        "misses_in_top3": [d["question"] for d in details
+                           if not (d["first_relevant_rank"].get("hybrid_rrf") or 99) <= 3],
+        "refusal": run_refusal_check(kb, questions, doc_name),
         "question_details": details,
+        "note": "Relevance = chunk contains an answer string. Small sample: treat differences of one question as noise.",
     }
-    with RESULTS_PATH.open("w", encoding="utf-8") as results_file:
-        json.dump(results, results_file, indent=2, ensure_ascii=False)
 
-    print("\nMode                     Hit@3    MRR@10")
-    for mode in modes:
-        metric = summary[mode]
-        print(
-            f"{mode:25} {metric['hit_at_3'] * 100:5.1f}%   "
-            f"{metric['mrr_at_10']:.3f}"
-        )
+
+def run_refusal_check(kb, questions: list, doc_name=None) -> dict:
+    """How often does the retrieval gate itself decline a question that has no answer in the documents?"""
+    unanswerable = [q for q in questions if q["type"] == "unanswerable"]
+    if not unanswerable:
+        return {}
+    rows = []
+    for item in unanswerable:
+        result = kb.retrieve(item["q"], doc_name=doc_name, plan_with_llm=False)
+        rows.append({"question": item["q"], "declined_by_gate": not result.relevant, "best_cosine": round(result.best_cosine, 3)})
+    return {
+        "questions": len(rows),
+        "declined_by_gate": sum(r["declined_by_gate"] for r in rows) / len(rows),
+        "details": rows,
+        "note": "Topically related questions usually pass the gate; the model's own refusal is measured with --answers.",
+    }
+
+
+def run_answer_evaluation(kb, questions: list, limit: int | None = None) -> dict:
+    """Generate real answers (needs GROQ_API_KEY) and check them. Uses API quota: one answer per question."""
+    chosen = questions[:limit] if limit else questions
+    answerable_ok = cited_ok = refused_ok = total_answerable = total_unanswerable = 0
+    rows = []
+    for item in chosen:
+        kb._cache.clear()   # measure the model, not the answer cache
+        reply = kb.answer_question(item["q"])
+        text = _normalize(reply["answer"])
+        if item["type"] == "unanswerable":
+            total_unanswerable += 1
+            declined = _normalize(NOT_FOUND_TEXT) in text or "couldn't find" in text or "could not find" in text
+            refused_ok += declined
+            rows.append({"question": item["q"], "type": "unanswerable", "declined": declined})
+        else:
+            total_answerable += 1
+            correct = any(a in text for a in item["answer"])
+            sourced = any(c.get("cited") and any(a in _normalize(c.get("passage", "")) for a in item["answer"])
+                          for c in reply["citations"])
+            answerable_ok += correct
+            cited_ok += sourced
+            rows.append({"question": item["q"], "type": item["type"], "answer_correct": correct, "cited_source_has_answer": sourced})
+    return {
+        "answerable_questions": total_answerable,
+        "answer_contains_expected": answerable_ok / total_answerable if total_answerable else None,
+        "cited_source_contains_expected": cited_ok / total_answerable if total_answerable else None,
+        "unanswerable_questions": total_unanswerable,
+        "model_declined_unanswerable": refused_ok / total_unanswerable if total_unanswerable else None,
+        "details": rows,
+        "note": "Answer correctness is a substring check, so a correct answer phrased differently counts as wrong.",
+    }
+
+
+def print_report(results: dict) -> None:
+    print(f"\nDocuments: {', '.join(results['documents'])}  |  chunks: {results['chunks']}  |  "
+          f"questions: {results['question_count']} ({results['answerable_count']} answerable)")
+    print(f"\n{'Mode':24}{'Hit@3':>8}{'MRR@10':>9}")
+    for mode, m in results["metrics"].items():
+        print(f"{mode:24}{m['hit_at_3'] * 100:7.1f}%{m['mrr_at_10']:9.3f}")
     print("\nHit@3 by question type")
-    for question_type in sorted(type_summary):
-        type_metrics = type_summary[question_type]
-        print(
-            f"{question_type}: "
-            + ", ".join(
-                f"{mode}={type_metrics[mode]['hit_at_3'] * 100:.1f}%"
-                for mode in modes
-            )
-        )
-    print("\nQuestions where methods disagree")
-    for item in disagreements:
-        print(f"- {item['question']}: {item['ranks']}")
-    print(f"\nResults saved to {RESULTS_PATH}")
+    for qtype, modes in results["metrics_by_type"].items():
+        print(f"  {qtype:11}" + "  ".join(f"{m}={v['hit_at_3'] * 100:.0f}%" for m, v in modes.items()))
+    if results["misses_in_top3"]:
+        print("\nQuestions where hybrid_rrf missed the top 3:")
+        for question in results["misses_in_top3"]:
+            print(f"  - {question}")
+    refusal = results.get("refusal")
+    if refusal:
+        print(f"\nUnanswerable questions: {refusal['questions']}  |  declined by the retrieval gate: {refusal['declined_by_gate'] * 100:.0f}%")
+    answers = results.get("answers")
+    if answers:
+        print("\nAnswer quality (real model)")
+        for label, key in [("answer contains expected text", "answer_contains_expected"),
+                           ("a cited source contains it", "cited_source_contains_expected"),
+                           ("model declined unanswerable", "model_declined_unanswerable")]:
+            if answers.get(key) is not None:
+                print(f"  {label:32}{answers[key] * 100:5.1f}%")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--questions", default=str(DEFAULT_QUESTIONS))
+    parser.add_argument("--document-file", default=str(DEFAULT_DOCUMENT))
+    parser.add_argument("--live", action="store_true", help="use the app's current index instead of a temporary one")
+    parser.add_argument("--no-expansion", action="store_true", help="skip the LLM query-expansion variant")
+    parser.add_argument("--rerank", action="store_true", help="also evaluate the cross-encoder reranker")
+    parser.add_argument("--answers", action="store_true", help="also generate and check real answers (uses Groq)")
+    parser.add_argument("--limit", type=int, default=None, help="with --answers: only the first N questions")
+    parser.add_argument("--output", default=str(DEFAULT_RESULTS))
+    args = parser.parse_args()
+
+    questions = load_questions(args.questions)
+    expansion = not args.no_expansion and llm.is_configured()
+    if not args.no_expansion and not expansion:
+        print("GROQ_API_KEY not set: skipping the query-expansion variant.")
+    if args.answers and not llm.is_configured():
+        raise SystemExit("--answers needs GROQ_API_KEY.")
+
+    def evaluate(kb):
+        if not kb.chunk_count:
+            raise SystemExit("Nothing is indexed. Upload documents in the app, or omit --live.")
+        if args.rerank and not kb.reranker:
+            from reranker import FastEmbedReranker
+
+            kb.reranker = FastEmbedReranker()
+        results = run_evaluation(kb, questions, expansion=expansion, rerank=args.rerank)
+        if args.answers:
+            results["answers"] = run_answer_evaluation(kb, questions, args.limit)
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.output).write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+        print_report(results)
+        print(f"\nSaved to {args.output}")
+
+    if args.live:
+        evaluate(rag.get_kb())
+    else:
+        document = Path(args.document_file)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            kb = rag.KnowledgeBase.open(path=tmp)
+            kb.add_document(document.read_bytes(), document.name, summarize=False)
+            evaluate(kb)
 
 
 if __name__ == "__main__":
